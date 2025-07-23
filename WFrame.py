@@ -29,7 +29,7 @@
 
 __title__="FreeCAD Wood Frame API"
 __author__ = "Jerome Laverroux"
-__url__ = "http://www.freecadweb.org"
+__url__ = "https://freecad.org"
 
 import FreeCAD
 import WFBeam,WFPanel,WFList,WFAlignViewWPlane,WFAttributes

@@ -29,7 +29,7 @@ __dir__ = os.path.dirname(__file__)
 
 __title__ = "FreeCAD WoodFrame align View on workingPlane"
 __author__ = "Jerome Laverroux"
-__url__ = "http://www.freecadweb.org"
+__url__ = "https://freecad.org"
 
 
 class WFrameAlignViewWPlane():

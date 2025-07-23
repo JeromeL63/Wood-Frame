@@ -43,7 +43,7 @@ import os
 __dir__ = os.path.dirname(__file__)
 __title__ = "FreeCAD WoodFrame Attributes"
 __author__ = "Jerome Laverroux"
-__url__ = "http://www.freecadweb.org"
+__url__ = "https://freecad.org"
 
 
 attrEditUI = __dir__ + "/Resources/Ui/AttrEdit.ui"

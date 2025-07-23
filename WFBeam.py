@@ -46,7 +46,7 @@ __dir__ = os.path.dirname(__file__)
 
 __title__ = "FreeCAD WoodFrame Beam"
 __author__ = "Jerome Laverroux"
-__url__ = "http://www.freecadweb.org"
+__url__ = "https://freecad.org"
 
 from PySide import QtGui, QtCore
 from pivy import coin
