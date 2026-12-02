@@ -52,6 +52,30 @@ def alignView():
     r = FreeCAD.DraftWorkingPlane.getRotation().Rotation.Q
     c.orientation.setValue(r)
 
+def setTimberView(span=10000):
+    #Frame a span x span mm area (timber scale) and set the Draft grid to match:
+    #100 mm spacing, 100 lines per side, so the grid covers ~10 m
+    prefs = FreeCAD.ParamGet("User parameter:BaseApp/Preferences/Mod/Draft")
+    prefs.SetString("gridSpacing", "100 mm")
+    prefs.SetInt("gridEvery", 10)
+    prefs.SetInt("gridSize", 100)
+    if hasattr(FreeCADGui, "Snapper"):
+        FreeCADGui.Snapper.setGrid()
+
+    view = FreeCADGui.ActiveDocument.ActiveView
+    cam = view.getCameraNode()
+    rot = FreeCAD.Rotation(*cam.orientation.getValue().getValue())
+    direction = rot.multVec(FreeCAD.Vector(0, 0, -1))
+    focal = FreeCAD.Vector(*cam.position.getValue().getValue()) + direction * cam.focalDistance.getValue()
+    if hasattr(cam, "heightAngle"):
+        #perspective: move the camera back so the focal plane spans `span`
+        distance = (span / 2.0) / tan(cam.heightAngle.getValue() / 2.0)
+        cam.focalDistance.setValue(distance)
+        cam.position.setValue(tuple(focal - direction * distance))
+    else:
+        #orthographic: the camera height is the visible extent
+        cam.height.setValue(span)
+
 def getTagList():
     #function to retrieve tags in document
     taglist = []

@@ -69,6 +69,8 @@ class WF_Beam():
     def Activated(self):
         self.view = FreeCADGui.ActiveDocument.ActiveView
         self.units = FreeCAD.Units.Quantity(1.0, FreeCAD.Units.Length)
+        if not any(o.isDerivedFrom("Part::Feature") for o in FreeCAD.ActiveDocument.Objects):
+            WFUtils.setTimberView()
 
         ###TODO Prepare File
         # if doesn't exist :

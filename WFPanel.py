@@ -70,6 +70,8 @@ class WF_Panel():
     def Activated(self):
         self.view = FreeCADGui.ActiveDocument.ActiveView
         self.units = FreeCAD.Units.Quantity(1.0, FreeCAD.Units.Length)
+        if not any(o.isDerivedFrom("Part::Feature") for o in FreeCAD.ActiveDocument.Objects):
+            WFUtils.setTimberView()
         ###TODO Prepare File
         # 1 : create Timber group
         # 2 : Create Layers
