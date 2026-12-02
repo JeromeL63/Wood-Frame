@@ -31,10 +31,8 @@ __title__="FreeCAD Wood Frame Container API"
 __author__ = "Jerome Laverroux"
 __url__ = "http://www.freecadweb.org"
 
-import ezdxf
-from ezdxf.tools.standards import linetypes
 from PySide import QtGui, QtCore
-import FreeCADGui, DraftLayer
+import FreeCADGui
 import FreeCAD
 from FreeCAD import Base
 import WFContainer,WFUtils
@@ -227,6 +225,7 @@ class DxfExport:
         self.container=WFContainer.Container(container)
         self.sel = self.container.objlist
         self.bBoxLines=None
+        import ezdxf
         self.doc = ezdxf.new(dxfversion='R2010')
         self.hiddenLayerName = "Hidden lines"
         self.activeDocument= FreeCAD.ActiveDocument

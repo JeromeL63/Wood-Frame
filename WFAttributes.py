@@ -181,16 +181,16 @@ def check():
         r = (1 / 255) * 80
         g = (1 / 255) * 255
         b = (1 / 255) * 255
-        Draft.makeLayer("Principal",linecolor=(r,g,b))
+        Draft.make_layer("Principal",line_color=(r,g,b))
 
         r = (1 / 255) * 180
         g = (1 / 255) * 180
         b = (1 / 255) * 180
-        Draft.makeLayer("Secondaire", linecolor=(r, g, b))
+        Draft.make_layer("Secondaire", line_color=(r, g, b))
         r = (1 / 255) * 80
         g = (1 / 255) * 255
         b = (1 / 255) * 50
-        Draft.makeLayer("Complémentaire", linecolor=(r, g, b))
+        Draft.make_layer("Complémentaire", line_color=(r, g, b))
         FreeCAD.ActiveDocument.recompute()
         #FreeCAD.ActiveDocument.Principal.ViewObject.OverrideChildren = False
     #now check if there's attributes feature
