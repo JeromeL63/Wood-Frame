@@ -67,7 +67,8 @@ It uses the FreeCAD Draft and Arch workbenches.
 (Click the clip above to see the Stretch tool in action)
 
 ### Prerequisites
-- [x] FreeCAD >= v0.19
+- FreeCAD 1.1.1. Compatibility with earlier versions has not been verified.
+- The Draft, Arch, and TechDraw workbenches included with FreeCAD.
 
 ### Installation
 
