@@ -31,7 +31,7 @@ import os
 __dir__ = os.path.dirname(__file__)
 __title__="FreeCAD Wood Frame Container API"
 __author__ = "Jerome Laverroux"
-__url__ = "http://www.freecadweb.org"
+__url__ = "https://freecad.org"
 
 
 import FreeCAD,FreeCADGui

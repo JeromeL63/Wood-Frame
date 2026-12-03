@@ -68,7 +68,7 @@ Esc cancels only the current preview. Previously confirmed walls are preserved.
 
 #### Generate Listing
 
-![WFrame_Listing](Resources/icons/WFrame_Listing.svg) Generate a [Spreadsheet](https://wiki.freecadweb.org/Spreadsheet_Workbench) listing of the different materials selected in the [3D view](https://wiki.freecadweb.org/3D_view)
+![WFrame_Listing](Resources/icons/WFrame_Listing.svg) Generate a [Spreadsheet](https://wiki.freecad.org/Spreadsheet_Workbench) listing of the different materials selected in the [3D view](https://wiki.freecad.org/3D_view)
 
 [![Wood-Frame-Generate-Listing](http://img.youtube.com/vi/RZgyhkf-bjA/maxresdefault.jpg)](http://www.youtube.com/watch?v=RZgyhkf-bjA "Wood-Frame: Listing tool demonstrated")  
 (Click the clip above to see the Generate Listing tool in action)
