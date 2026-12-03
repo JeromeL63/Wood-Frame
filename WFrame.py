@@ -32,7 +32,7 @@ __author__ = "Jerome Laverroux"
 __url__ = "http://www.freecadweb.org"
 
 import FreeCAD
-import WFBeam,WFPanel,WFList,WFAlignViewWPlane,WFAttributes
+import WFBeam,WFPanel,WFList,WFAlignViewWPlane,WFAttributes,WFGroups
 import WFStretch
 import WFContainer,WFDialogs,WFUtils,WFDxfExport
 

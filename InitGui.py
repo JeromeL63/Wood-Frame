@@ -219,16 +219,23 @@ static char *ferme[] = {
         except Exception as inst:
             print(inst)
             FreeCAD.Console.PrintError("Error: Initializing one or more of the Draft modules failed, Draft will not work as expected.\n")
+
+        try:
+            # registers Arch_CutPlane, which moved to the BIM module
+            import bimcommands.BimCutPlane
+        except Exception as inst:
+            print(inst)
             
         
  
         
         
         self.wframe = ["Draft_Layer",
-                       "WF_Beam","WF_Panel","Arch_CutPlane","Arch_CutLine",
+                       "WF_Beam","WF_Panel","Arch_CutPlane",
                        "WF_Copy",
                        "WF_Stretch",
                        "WF_List",
+                       "WF_Groups",
                        "WF_EditAttributes",
                        "WF_SelectByAttributes",
                        "WF_AlignViewWPlane"]
@@ -247,17 +254,16 @@ static char *ferme[] = {
                         "Draft_ShapeString","Draft_Facebinder","Draft_BezierTools","Draft_Label"]
         self.draftmodtools = ["Draft_Move","Draft_Rotate","Draft_Offset",
                         "Draft_Trimex", "Draft_Join", "Draft_Split", "Draft_Upgrade", "Draft_Downgrade", "Draft_Scale",
-                        "Draft_Edit","Draft_WireToBSpline","Draft_Shape2DView","Draft_Draft2Sketch","Draft_Array",
+                        "Draft_Edit","Draft_WireToBSpline","Draft_Shape2DView","Draft_Draft2Sketch","Draft_OrthoArray",
                         "Draft_PathArray", "Draft_PointArray","Draft_Clone",
-                        "Draft_Drawing","Draft_Mirror","Draft_Stretch"]
+                        "Draft_Mirror","Draft_Stretch"]
         self.draftextratools = ["Draft_WireToBSpline","Draft_AddPoint","Draft_DelPoint","Draft_ShapeString",
                                 "Draft_PathArray","Draft_Mirror","Draft_Stretch"]
         self.draftcontexttools = ["Draft_ApplyStyle","Draft_ToggleDisplayMode","Draft_AddToGroup","Draft_AutoGroup",
                             "Draft_SelectGroup","Draft_SelectPlane",
-                            "Draft_ShowSnapBar","Draft_ToggleGrid","Draft_UndoLine",
-                            "Draft_FinishLine","Draft_CloseLine"]
+                            "Draft_ShowSnapBar","Draft_ToggleGrid"]
         self.utils = ["Draft_Heal","Draft_FlipDimension",
-                      "Draft_ToggleConstructionMode","Draft_ToggleContinueMode","Draft_Edit",
+                      "Draft_ToggleConstructionMode","Draft_Edit",
                       "Draft_Slope","Draft_AddConstruction"]
         self.snapList = ['Draft_Snap_Lock','Draft_Snap_Midpoint','Draft_Snap_Perpendicular',
                          'Draft_Snap_Grid','Draft_Snap_Intersection','Draft_Snap_Parallel',
@@ -311,7 +317,7 @@ static char *ferme[] = {
         """This is executed whenever the user right-clicks on screen"""
         # "recipient" will be either "view" or "tree"
         self.appendContextMenu("Utilities",self.draftcontexttools)
-        self.appendContextMenu("Wood Frame",self.list) # add commands to the context menu
+        self.appendContextMenu("Wood Frame",self.wframe) # add commands to the context menu
 
     def GetClassName(self): 
         # this function is mandatory if this is a full python workbench

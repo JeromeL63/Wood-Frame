@@ -117,6 +117,10 @@ txt_u3 = "User3"
 txt_u4 = "User4"
 lstattr = [txt_name,txt_type,txt_wclass,txt_group,txt_sgroup,txt_invnum,txt_prodnum,txt_mach,txt_u1,txt_u2,txt_u3,txt_u4]
 
+layerSeparator = " / "
+'''Empty entry of the Group/SubGroup lists: the object is not put in a layer'''
+noGroup = ""
+
 class Attributes:
     """Create a python object that contains all attributes
     All are saved in the current project with this way
@@ -174,25 +178,7 @@ def check():
         wfobj= FreeCAD.ActiveDocument.addObject("App::DocumentObjectGroup","WFrame")
 
         ###TODO : Create Materials
-        ###TODO : Create Layers
-        ###WARNING : Layers in draft are called "Layer" and not by name !!!!
-        ### have to check with Layer.Label
-        # example
-        r = (1 / 255) * 80
-        g = (1 / 255) * 255
-        b = (1 / 255) * 255
-        Draft.make_layer("Principal",line_color=(r,g,b))
-
-        r = (1 / 255) * 180
-        g = (1 / 255) * 180
-        b = (1 / 255) * 180
-        Draft.make_layer("Secondaire", line_color=(r, g, b))
-        r = (1 / 255) * 80
-        g = (1 / 255) * 255
-        b = (1 / 255) * 50
-        Draft.make_layer("Complémentaire", line_color=(r, g, b))
         FreeCAD.ActiveDocument.recompute()
-        #FreeCAD.ActiveDocument.Principal.ViewObject.OverrideChildren = False
     #now check if there's attributes feature
     if not hasattr(FreeCAD.ActiveDocument, "Attributes"):
         createAttributesList()
@@ -236,12 +222,50 @@ def getMachining_Types():
     return FreeCAD.ActiveDocument.getObject("Attributes").getPropertyByName(txt_mach)
 
 
+def layerLabel(group="", subgroup=""):
+    '''Name of the layer for a Group/SubGroup, "" if none'''
+    return layerSeparator.join(s for s in (group, subgroup) if s)
+
+
+def getLayer(label):
+    '''Return the Draft layer called label, creating it if needed.
+    Layers never override colors, they come from the materials'''
+    for layer in FreeCAD.ActiveDocument.Objects:
+        if (layer.Label == label and layer.isDerivedFrom("App::FeaturePython")
+                and hasattr(layer, "Group") and hasattr(layer, "LineColor")):
+            return layer
+    layer = Draft.make_layer(label)
+    if FreeCAD.GuiUp and layer.ViewObject:
+        for p in layer.ViewObject.PropertiesList:
+            if p.startswith("Override"):
+                setattr(layer.ViewObject, p, False)
+    return layer
+
+
+def assignLayer(obj, group="", subgroup=""):
+    '''
+    Put obj in the layer of its Group/SubGroup, and store them in the WFGroup/SubGroup attributes
+    '''
+    check()
+    insertAttr(obj)
+    obj.WFGroup = group
+    obj.SubGroup = subgroup
+    label = layerLabel(group, subgroup)
+    if not label:
+        return None
+    layer = getLayer(label)
+    if obj not in layer.Group:
+        layer.Group = layer.Group + [obj]
+    return layer
+
+
 def insertAttr(obj: ArchComponent.Component):
     '''
     Insert all attributes/properties in the object
     '''
     for i in getAttrlist():
-        obj.addProperty("App::PropertyString", i, "WFrame", "", 1)
+        if i not in obj.PropertiesList:
+            obj.addProperty("App::PropertyString", i, "WFrame", "", 1)
 
 
 def filterByAttr(objList=None, filter=""):
@@ -280,7 +304,7 @@ class Ui_AttrEdit:
         # now retrieve properties of selected objects
         for obj in self.objList:
             # test if the object have WFrame attributes
-            if not hasattr(obj.PropertiesList,"WFName"):
+            if "WFName" not in obj.PropertiesList:
                 # if not insert them
                 insertAttr(obj)
 

@@ -28,7 +28,7 @@ from math import *
 
 #import DraftTrackers
 #import Draft.draftguitools.gui_trackers
-import WFAttributes,WFUtils,WFDialogs
+import WFAttributes,WFUtils,WFDialogs,WFDrawing
 
 
 if FreeCAD.GuiUp:
@@ -70,13 +70,12 @@ class WF_Panel():
     def Activated(self):
         self.view = FreeCADGui.ActiveDocument.ActiveView
         self.units = FreeCAD.Units.Quantity(1.0, FreeCAD.Units.Length)
-        if not any(o.isDerivedFrom("Part::Feature") for o in FreeCAD.ActiveDocument.Objects):
-            WFUtils.setTimberView()
-        ###TODO Prepare File
-        # 1 : create Timber group
-        # 2 : Create Layers
-        FreeCADGui.Snapper.show()
-        panel=Ui_Definition()
+        if not WFDrawing.prepare():
+            return
+        dlg=WFDialogs.BarPropertiesDialog("panel","Add panel",defaultMaterial="OSB3")
+        if not dlg.exec_():
+            return
+        panel=Ui_Definition(dlg.values())
         FreeCADGui.Control.showDialog(panel)
         return
 
@@ -91,10 +90,15 @@ class WF_Panel():
 FreeCADGui.addCommand('WF_Panel',WF_Panel())
 
 
-class Ui_Definition:
-    def __init__(self):
+class Ui_Definition(WFDrawing.TwoPointDrawing):
+    def __init__(self, params=None):
 
         self.panel = Panel()
+        if params:
+            self.panel.name = params["name"]
+            self.panel.thickness = params["thickness"]
+            self.panel.material = params["material"]
+            self.panel.color = params["color"]
         self.points=[]
         self.pt=None
         self.lastpoint=None
@@ -129,10 +133,15 @@ class Ui_Definition:
         QtCore.QObject.connect(self.dim.length, QtCore.SIGNAL("valueChanged(double)"), self.setLength)
 
         ### DESCRIPTION CONTAINER ###
-        self.desc = WFDialogs.DescriptionWidget(orientations=self.panel.orientationTypes)
+        self.desc = WFDialogs.DescriptionWidget(orientations=self.panel.orientationTypes, kind="panel")
+        if self.desc.cb_Name.findText(self.panel.name) < 0:
+            self.desc.cb_Name.addItem(self.panel.name)
+        self.desc.cb_Name.setCurrentText(self.panel.name)
         grid.addWidget(self.desc, 2, 0, 1, 1)
         QtCore.QObject.connect(self.desc.cb_Orientation, QtCore.SIGNAL("currentIndexChanged(int)"), self.sectionChanged)
         QtCore.QObject.connect(self.desc.cb_Name, QtCore.SIGNAL("currentIndexChanged(int)"), self.redraw)
+        QtCore.QObject.connect(self.desc.cb_Group, QtCore.SIGNAL("currentIndexChanged(int)"), self.redraw)
+        QtCore.QObject.connect(self.desc.cb_SubGroup, QtCore.SIGNAL("currentIndexChanged(int)"), self.redraw)
 
         ### INSERTION POINT CONTAINER ###
         self.inspoint = WFDialogs.InsertionPointWidget()
@@ -147,15 +156,8 @@ class Ui_Definition:
         QtCore.QObject.connect(self.inspoint.rb_8, QtCore.SIGNAL("clicked()"), self.offset)
         QtCore.QObject.connect(self.inspoint.rb_9, QtCore.SIGNAL("clicked()"), self.offset)
 
-        #reimplement getPoint from draft, without Dialog taskbox
-
-        #start events
-        self.curview=FreeCADGui.activeDocument().activeView()
-        self.callbackClick = self.curview.addEventCallbackPivy(coin.SoMouseButtonEvent.getClassTypeId(), self.mouseClick)
-        self.callbackMove = self.curview.addEventCallbackPivy(coin.SoLocation2Event.getClassTypeId(), self.mouseMove)
-        self.callbackKeys =None
-        self.enterkeyCode= 65293# don't know how to to use c++ enum SoKeyboardEvent::Key::ENTER
-        self.returnKeyCode=65421# don't know how to to use c++ enum SoKeyboardEvent::Key::RETURN
+        #start events, pseudo 2D lock and edge picking
+        self.startDrawing()
 
     def setoX(self, val):
         if len(self.points) > 0:
@@ -198,77 +200,10 @@ class Ui_Definition:
                 self.redraw()
 
 
-    def closeEvents(self):
-        #remove all events
-        if self.callbackClick:
-            self.curview.removeEventCallbackPivy(coin.SoMouseButtonEvent.getClassTypeId(), self.callbackClick)
-        if self.callbackMove:
-            self.curview.removeEventCallbackPivy(coin.SoLocation2Event.getClassTypeId(), self.callbackMove)
-        if self.callbackKeys:
-            self.curview.removeEventCallbackPivy(coin.SoKeyboardEvent.getClassTypeId(), self.callbackKeys)
-
-        self.callbackClick = None
-        self.callbackMove = None
-
-    def keys(self,event_cb):
-        event=event_cb.getEvent()
-        if event.getState() == coin.SoKeyboardEvent.DOWN:
-            if (event.getKey() == self.returnKeyCode) or (event.getKey() == self.enterkeyCode):
-                self.accept()
-                return
-
-            if event.getPrintableCharacter() == "1": self.inspoint.rb_1.setChecked(True)
-            if event.getPrintableCharacter() == "2": self.inspoint.rb_2.setChecked(True)
-            if event.getPrintableCharacter() == "3": self.inspoint.rb_3.setChecked(True)
-            if event.getPrintableCharacter() == "4": self.inspoint.rb_4.setChecked(True)
-            if event.getPrintableCharacter() == "5": self.inspoint.rb_5.setChecked(True)
-            if event.getPrintableCharacter() == "6": self.inspoint.rb_6.setChecked(True)
-            if event.getPrintableCharacter() == "7": self.inspoint.rb_7.setChecked(True)
-            if event.getPrintableCharacter() == "8": self.inspoint.rb_8.setChecked(True)
-            if event.getPrintableCharacter() == "9": self.inspoint.rb_9.setChecked(True)
-            self.offset()
-
-    #retrieve point clicked with snap
-    def mouseClick(self,event_cb):
-        event = event_cb.getEvent()
-        if event.getButton() == 1:
-            if event.getState() == coin.SoMouseButtonEvent.DOWN:
-                #start point
-                if len(self.points) == 0 :
-                    self.points.append(self.pt)
-                    self.coords.oX.setText(str(round(self.pt[0], 2)))
-                    self.coords.oY.setText(str(round(self.pt[1], 2)))
-                    self.coords.oZ.setText(str(round(self.pt[2], 2)))
-                    self.lastpoint=self.pt
-                #end point
-                elif len(self.points) == 1:
-                    # calculate the local vector
-                    origInLocalCoords = FreeCAD.DraftWorkingPlane.getLocalCoords(self.points[0])
-                    self.vecInLocalCoords = FreeCAD.DraftWorkingPlane.getLocalCoords(self.pt)
-                    self.vecInLocalCoords = self.vecInLocalCoords - origInLocalCoords
-                    self.coords.eX.setText(str(round(self.vecInLocalCoords[0], 2)))
-                    self.coords.eY.setText(str(round(self.vecInLocalCoords[1], 2)))
-
-                    self.closeEvents()
-                    self.points.append(self.pt)
-                    FreeCADGui.Snapper.off()
-                    #start keyboard events
-                    self.callbackKeys = self.curview.addEventCallbackPivy(coin.SoKeyboardEvent.getClassTypeId(),self.keys)
-                    self.setWidth(DraftVecUtils.dist(self.points[0], self.points[1]))
-                    self.inspoint.rb_1.setChecked(True)
-                    self.redraw()
-
-
-    #mouse move to show sanp points
-    def mouseMove(self,event_cb):
-        event=event_cb.getEvent()
-        mousepos=event.getPosition()
-        ctrl=event.wasCtrlDown()
-        shift=event.wasShiftDown()
-
-        self.pt = FreeCADGui.Snapper.snap(mousepos, lastpoint=self.lastpoint,active=ctrl,constrain=shift)
-        if hasattr(FreeCAD, "DraftWorkingPlane"):
-            FreeCADGui.draftToolBar.displayPoint(self.pt, None, plane=FreeCAD.DraftWorkingPlane,mask=FreeCADGui.Snapper.affinity)
+    # mouse and keyboard handling is shared with Beam, see WFDrawing.TwoPointDrawing
+    def onEndPoint(self):
+        self.setWidth(DraftVecUtils.dist(self.points[0], self.points[1]))
+        self.inspoint.rb_1.setChecked(True)
 
     def setMaxWidth(self,val):
         self.panel.maxWidth =val
@@ -298,9 +233,26 @@ class Ui_Definition:
         self.redraw()
 
 
+    def remember(self):
+        WFDialogs.rememberSettings("panel", group=self.panel.group, subgroup=self.panel.subgroup)
+
     def accept(self):
         self.panel.shadowToObject()
+        self.remember()
         self.close()
+
+    def next(self):
+        '''Validate the current panel and start the next one with the same settings (Enter key)'''
+        if not self.panel.structure:
+            return
+        self.panel.shadowToObject()
+        self.remember()
+        old = self.panel
+        self.panel = Panel()
+        for attr in ("name", "width", "maxWidth", "thickness", "length", "material", "color",
+                     "orientation", "group", "subgroup"):
+            setattr(self.panel, attr, getattr(old, attr))
+        self.restartDrawing()
 
     def reject(self):
         if self.panel:
@@ -308,7 +260,7 @@ class Ui_Definition:
         self.close()
 
     def close(self,rejected=False):
-        self.closeEvents()
+        self.stopDrawing()
         FreeCADGui.Control.closeDialog()
         if rejected:
             if self.panel:
@@ -382,6 +334,8 @@ class Ui_Definition:
         if len(self.points) == 2 :
             self.panel.orientation = self.desc.cb_Orientation.currentIndex()
             self.panel.name = self.desc.cb_Name.currentText()
+            self.panel.group = self.desc.cb_Group.currentText()
+            self.panel.subgroup = self.desc.cb_SubGroup.currentText()
             self.panel.delete()
             self.panel.create(start=self.points[0], end=self.points[1], isShadow=True)
             self.offset()
@@ -393,6 +347,10 @@ class Panel():
         print("##Panel##\r\n")
         self.name=WFAttributes.getNames()[0]
         self.type=WFAttributes.getTypes()[0]
+        self.group=WFAttributes.noGroup
+        self.subgroup=WFAttributes.noGroup
+        self.material=None
+        self.color=(229 / 255, 181 / 255, 122 / 255)
         self.width=1200
         self.maxWidth = 1200
         self.thickness=12
@@ -457,12 +415,12 @@ class Panel():
         WFAttributes.insertAttr(self.structure)
         self.structure.WFName = self.name
         self.structure.Type = self.type
+        WFAttributes.assignLayer(self.structure, self.group, self.subgroup)
+        if self.material:
+            self.structure.WoodClass = self.material
 
         # set view properties
-        r = (1 / 255) * 229
-        g = (1 / 255) * 181
-        b = (1 / 255) * 122
-        self.structure.ViewObject.ShapeColor = (r, g, b)
+        self.structure.ViewObject.ShapeColor = tuple(self.color)
         if self.isShadow:
             self.objectToShadow()
 
