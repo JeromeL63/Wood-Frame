@@ -22,6 +22,10 @@ It uses the FreeCAD Draft and Arch workbenches.
 
 ![WFrameBeam](Resources/icons/WF_Beam.svg) Add a wood beam. To move insertion point, use the Numpad.
 
+When no planar face is selected, choose a global XY, XZ or YZ working plane,
+or keep the current plane. The preview shows its origin and local X'/Y' axes.
+The global planes pass through the global origin.
+
 [![Wood-Frame-Add-Beam](http://img.youtube.com/vi/la1BvfgFgLQ/maxresdefault.jpg)](http://www.youtube.com/watch?v=la1BvfgFgLQ "Wood-Frame: Add Beam function demonstrated")  
 (Click the clip above to see the Add Panel tool in action)
 

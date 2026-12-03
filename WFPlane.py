@@ -1,4 +1,4 @@
-'''Working plane placement on a selected face, with options and a live red preview of the future plane.'''
+'''Working plane placement with a live red preview of the plane and its local axes.'''
 
 import FreeCAD
 import FreeCADGui
@@ -60,6 +60,22 @@ def faceFrame(face, follow=False, corner=False):
     return origin, u, v, n, (center, umin, umax, vmin, vmax)
 
 
+def referenceFrame(plane):
+    '''Frame for a global plane through the origin, or the current working plane.'''
+    if plane == "current":
+        wp = WFUtils.currentPlane()
+        origin, u, v, n = wp.position, wp.u, wp.v, wp.axis
+    else:
+        axes = {
+            "z": ((1, 0, 0), (0, 1, 0), (0, 0, 1)),
+            "y": ((1, 0, 0), (0, 0, 1), (0, -1, 0)),
+            "x": ((0, 1, 0), (0, 0, 1), (1, 0, 0)),
+        }
+        origin = Base.Vector(0, 0, 0)
+        u, v, n = (Base.Vector(*axis) for axis in axes[plane])
+    return origin, u, v, n, (origin, -1000.0, 1000.0, -1000.0, 1000.0)
+
+
 def applyPlane(origin, u, v, n, alignView):
     wp = WFUtils.currentPlane()
     wp.align_to_placement(Base.Placement(origin, Base.Rotation(u, v, n, "XYZ")))
@@ -87,7 +103,7 @@ class PlanePreview:
         for node in (light, material, self.coords, face):
             self.root.addChild(node)
         self.axes = []
-        for color, label in (((1, 0.1, 0.1), "X"), ((0.1, 0.8, 0.1), "Y")):
+        for color, label in (((1, 0.1, 0.1), "X'"), ((0.1, 0.8, 0.1), "Y'")):
             sep = coin.SoSeparator()
             mat = coin.SoMaterial()
             mat.diffuseColor = color
@@ -105,10 +121,23 @@ class PlanePreview:
                 sep.addChild(node)
             self.root.addChild(sep)
             self.axes.append((coords, trans))
+        origin = coin.SoSeparator()
+        originMaterial = coin.SoMaterial()
+        originMaterial.diffuseColor = (1, 1, 1)
+        originStyle = coin.SoDrawStyle()
+        originStyle.pointSize = 9
+        self.originCoords = coin.SoCoordinate3()
+        point = coin.SoPointSet()
+        point.numPoints = 1
+        for node in (light, originMaterial, originStyle, self.originCoords, point):
+            origin.addChild(node)
+        self.root.addChild(origin)
         self.graph.addChild(self.root)
 
     def update(self, u, v, n, extents, origin=None):
         if origin is not None:
+            p = origin + n * 1.5
+            self.originCoords.point.set1Value(0, p.x, p.y, p.z)
             length = max(extents[2] - extents[1], extents[4] - extents[3]) / 4.0
             length = max(length, 100.0)
             for (coords, trans), d in zip(self.axes, (u, v)):
@@ -130,7 +159,7 @@ class PlanePreview:
 
 
 class PlaneDialog(QtGui.QDialog):
-    '''Checkbox list of placement options; the red preview follows the choices'''
+    '''Placement options with a live preview of the plane and local axes.'''
 
     def __init__(self, face, view):
         super().__init__(FreeCADGui.getMainWindow())
@@ -139,9 +168,23 @@ class PlaneDialog(QtGui.QDialog):
         self.params = FreeCAD.ParamGet(PARAMS)
         self.preview = PlanePreview(view)
         layout = QtGui.QVBoxLayout(self)
-        layout.addWidget(QtGui.QLabel("Placement du plan de travail sur la face sélectionnée :"))
+        if face is None:
+            layout.addWidget(QtGui.QLabel("Choisir un plan de travail :"))
+            self.plane = QtGui.QComboBox()
+            for label, key in (("Perpendiculaire à Z (plan XY)", "z"),
+                               ("Perpendiculaire à Y (plan XZ)", "y"),
+                               ("Perpendiculaire à X (plan YZ)", "x"),
+                               ("Conserver le plan de travail actuel", "current")):
+                self.plane.addItem(label, key)
+            self.plane.currentIndexChanged.connect(self.refresh)
+            layout.addWidget(self.plane)
+            layout.addWidget(QtGui.QLabel("Les plans XY, XZ et YZ passent par l'origine globale."))
+        else:
+            layout.addWidget(QtGui.QLabel("Placement du plan de travail sur la face sélectionnée :"))
         self.boxes = {}
         for key, label, default in OPTIONS:
+            if face is None and key != "view":
+                continue
             box = QtGui.QCheckBox(label)
             box.setChecked(self.params.GetBool("Plane_" + key, default))
             box.toggled.connect(self.refresh)
@@ -157,10 +200,12 @@ class PlaneDialog(QtGui.QDialog):
         return {key: box.isChecked() for key, box in self.boxes.items()}
 
     def frame(self):
-        o = self.options()
-        return faceFrame(self.face, o["follow"], o["corner"])
+        if self.face is None:
+            return referenceFrame(self.plane.itemData(self.plane.currentIndex()))
+        options = self.options()
+        return faceFrame(self.face, options["follow"], options["corner"])
 
-    def refresh(self):
+    def refresh(self, *args):
         origin, u, v, n, extents = self.frame()
         self.preview.update(u, v, n, extents, origin)
 
@@ -170,11 +215,8 @@ class PlaneDialog(QtGui.QDialog):
 
 
 def alignToSelectedFace():
-    '''Ask how to place the working plane when a planar face is selected.
-    Return False if the user cancelled, True otherwise (also when no face is selected).'''
+    '''Ask how to place the working plane; return False if the user cancelled.'''
     face = selectedFace()
-    if face is None:
-        return True
     view = FreeCADGui.ActiveDocument.ActiveView
     dlg = PlaneDialog(face, view)
     # keep the 3D view usable behind the dialog
@@ -190,5 +232,6 @@ def alignToSelectedFace():
         dlg.params.SetBool("Plane_" + key, value)
     origin, u, v, n, _ = dlg.frame()
     applyPlane(origin, u, v, n, options["view"])
-    FreeCADGui.Selection.clearSelection()
+    if face is not None:
+        FreeCADGui.Selection.clearSelection()
     return True
