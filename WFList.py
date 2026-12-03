@@ -22,6 +22,8 @@
 #***************************************************************************
 
 
+from dataclasses import dataclass, field
+
 import FreeCAD
 if FreeCAD.GuiUp:
     import FreeCADGui
@@ -209,7 +211,7 @@ class _ListingTaskPanel:
         return True
 
     def getStandardButtons(self):
-        return int(QtGui.QDialogButtonBox.Ok|QtGui.QDialogButtonBox.Cancel)
+        return QtGui.QDialogButtonBox.Ok | QtGui.QDialogButtonBox.Cancel
 
     def retranslateUi(self, TaskPanel):
         TaskPanel.setWindowTitle("Timber Listing")
@@ -219,185 +221,99 @@ class _ListingTaskPanel:
         self.checkSpreadsheet.setText("Make Spreadsheet")
         self.checkShape.setText("Make aligned shapes")
 
+@dataclass
+class TimberItem:
+    tag: str
+    designation: str
+    part_type: str
+    wood_class: str
+    width: int
+    height: int
+    length: int
+    quantity: int = 0
+    objects: list[str] = field(default_factory=list)
+
+
 class Listing():
     def __init__(self, objs, export):
         self.objlist=objs
         self.export = export
-        parms = FreeCAD.ParamGet("User parameter:BaseApp/Preferences/Units")
-        # tag list = timberlist[0]
-        # section list timberlist[0][0]
-        # debit list timberlist[0][0][0]
-        # [ [ Tag , [ [ base , hauteur ] , [ [ debit , quantite ], ], ] ] , ]
         self.timberlist=[]
 
     def makeTimberList(self):
-        #for tag in getTagList():
-        timberlistbytag = []
-
-        self.Label=""
-
-        #for each object in objlist
+        groups = {}
         for obj in self.objlist:
-            # if tag object match a tag in taglist
-
-            if hasattr(obj,"Tag"):
-                if obj.Tag in getTagList():
-                    tag = obj.Tag
-                else :
-                    tag = "NoTag"
-
-            else :
-                tag = "NoTag"
-                #for solids in object
+            metadata = (str(getattr(obj, "Tag", "") or "NoTag"),
+                        str(getattr(obj, "WFName", "")),
+                        str(getattr(obj, "Type", "")),
+                        str(getattr(obj, "WoodClass", "")))
             for solid in obj.Shape.Solids:
-                # set a name for shape analyse
-                name = str("Aligned_"+str(obj.Name))
-                # make shape analyse boundbox aligned
-                timber_part = self.shapeAnalyse(name,solid,)
-                # add analyse to list
-                timberlistbytag = self.addListe(tag, timber_part[0], timber_part[1], timber_part[2])
-        #self.timberlist.append([tag,timberlistbytag])
+                dimensions = tuple(sorted(int(round(value)) for value in
+                                          self.shapeAnalyse("Aligned_" + obj.Name, solid)))
+                key = metadata + dimensions
+                if key not in groups:
+                    groups[key] = TimberItem(
+                        tag=metadata[0], designation=metadata[1], part_type=metadata[2],
+                        wood_class=metadata[3], width=dimensions[0],
+                        height=dimensions[1], length=dimensions[2])
+                item = groups[key]
+                item.quantity += 1
+                source = "%s (%s)" % (obj.Label, obj.Name)
+                if source not in item.objects:
+                    item.objects.append(source)
+        self.timberlist = list(groups.values())
         return self.timberlist
 
-    def getTimberList():
-        makeTimberList()
+    def getTimberList(self):
         return self.timberlist
 
     def printTimberList(self):
-        for listbytag in self.timberlist:
-            print("Tag : " + str(listbytag[0]))
-            for section in listbytag[1]:
-                print("Section : " + str(section[0])+"x"+str(section[1]))
-                print("Qte    Longueur")
-                for debit in section[2]:
-                    print(str(debit[1])+"      "+str(debit[0]))
-            print("")
-        #if hasattr(FreeCAD.ActiveDocument,"TimberSpreadsheet"):
-        #    mySheet = FreeCAD.ActiveDocument.TimberSpreadsheet
-        #else :
+        for item in self.timberlist:
+            print("Tag: %s | Designation: %s | Type: %s | Classe de bois: %s" %
+                  (item.tag, item.designation, item.part_type, item.wood_class))
+            print("Section: %sx%s | Longueur: %s | Quantite: %s" %
+                  (item.width, item.height, item.length, item.quantity))
+            print("Objets: " + "; ".join(item.objects))
         if "Spreadsheet" in self.export:
             self.makeSpreadsheet()
 
     def makeSpreadsheet(self):
         mySheet = FreeCAD.ActiveDocument.addObject('Spreadsheet::Sheet','TimberSpreadsheet')
-        #mySheet.clearAll()
-        FreeCAD.ActiveDocument.recompute()
         mySheet.set('A1', 'Liste')
         mySheet.set('A2', 'Date')
         mySheet.set('B2', 'Projet')
-        mySheet.set('A3','Tag')
-        mySheet.set('B3','largeur')
-        mySheet.set('C3','Hauteur')
-        mySheet.set('D3','Longueur')
-        mySheet.set('E3','Quantite')
-        mySheet.set('F3','Volume')
-        voltotal = 0
-        n=3
-        for listbytag in self.timberlist:
-            #n += 1
-            mySheet.set('A'+str(n+1), str(listbytag[0]))
-            mergestart = str(n+1)
-            volsection = 0
-            for section in listbytag[1]:
-                voltag = 0
-                #partBase = section[0]
-                self.partWidth = section[0]
-                self.partHeight = section[1]
-                for debit in section[2]:
-                    n += 1
-                    #cellBase = 'B'+str(n)
-                    cellWidth = 'B'+str(n)
-                    cellHeigth = 'C'+str(n)
-                    cellLength = 'D'+str(n)
-                    cellQte = 'E'+str(n)
-                    cellVol = 'F'+str(n)
-                    mySheet.set(cellWidth , str(self.partWidth))
-                    mySheet.set(cellHeigth , str(self.partHeight))
-                    mySheet.set(cellLength , str(debit[0]))
-                    mySheet.set(cellQte , str(debit[1]))
-                    Console.PrintMessage("width" +str(self.partWidth)+"\r\n")
-                    Console.PrintMessage("height "+str(self.partHeight)+"\r\n")
-                    Console.PrintMessage("debit0 "+str(debit[0])+"\r\n")
-                    Console.PrintMessage("debit1 "+str(debit[1])+"\r\n")
-                    voldebit = (float(self.partWidth) * float(self.partHeight) * float(debit[0]) * float(debit[1]))/1000000000.
-                    Console.PrintMessage("voldebit "+str(voldebit)+"\r\n")
-
-                    mySheet.set(cellVol , str(voldebit))
-                    voltag += voldebit
-                volsection += voltag
-            n += 1
-            mergestop = str(n)
-            mySheet.mergeCells('A' + mergestart + ':' + 'A' + mergestop)
-
-            mySheet.set('F'+str(n),str(volsection))
-            voltotal += volsection
-            #print("")
-        n += 1
-        mySheet.set('F'+str(n),str(voltotal))
+        headers = ("Tag", "largeur", "Hauteur", "Longueur", "Quantite", "Volume",
+                   "Designation", "Type", "Classe de bois", "Objets")
+        for column, header in zip("ABCDEFGHIJ", headers):
+            mySheet.set(column + "3", header)
+        bytag = {}
+        for item in self.timberlist:
+            bytag.setdefault(item.tag, []).append(item)
+        row = 4
+        total = 0
+        for tag, items in bytag.items():
+            subtotal = 0
+            for item in items:
+                volume = item.width * item.height * item.length * item.quantity / 1e9
+                numbers = (item.width, item.height, item.length, item.quantity, volume)
+                for column, value in zip("BCDEF", numbers):
+                    mySheet.set(column + str(row), str(value))
+                texts = (item.tag, item.designation, item.part_type,
+                         item.wood_class, "; ".join(item.objects))
+                for column, value in zip("AGHIJ", texts):
+                    mySheet.set(column + str(row), "'" + value if value else "")
+                subtotal += volume
+                row += 1
+            mySheet.set("A" + str(row), "'Sous-total " + tag)
+            mySheet.set("F" + str(row), str(subtotal))
+            total += subtotal
+            row += 1
+        mySheet.set("A" + str(row), "Total")
+        mySheet.set("F" + str(row), str(total))
+        for column in "GHI":
+            mySheet.setColumnWidth(column, 150)
+        mySheet.setColumnWidth("J", 350)
         FreeCAD.ActiveDocument.recompute()
-    #def getTaginList(self):
-
-    def addListe(self, tag, base, hauteur, longueur):
-        #precision = parms.GetInt('Decimals')
-        precision = 0
-        base = round(base,precision)
-        hauteur = round(hauteur,precision)
-        longueur = round(longueur,precision)
-        base = int(base)
-        hauteur = int(hauteur)
-        longueur = int(longueur)
-        liste =  sorted([base, hauteur, longueur])
-        base = liste[0]
-        hauteur = liste[1]
-        longueur = liste[2]
-        #print "self.timberlist : ,",self.timberlist
-        # By default object is not added
-        added = False
-        # Init taglist : list of tags present in self.timberlist
-        taglist=[]
-        # If current object tag is present add analyse in this taglist
-        # else create a tag list with analyse
-        idx = -1
-        n = 0
-        if len(self.timberlist) > 0:
-            for tagslist in self.timberlist :
-                #print tag,tagslist[0]
-                if tagslist[0] == tag :
-                    listbytag = tagslist[1]
-                    idx = n
-                n += 1
-            if idx == -1 :
-                self.timberlist.append([tag,[]])
-                idx = -1
-        else :
-            self.timberlist.append([tag,[]])
-            idx = -1
-        #print(self.timberlist)
-        if len(self.timberlist[idx][1]) > 0 :
-            #print "self.timberlist est > 0"
-            for x in self.timberlist[idx][1] :
-                if x[0]==base and x[1]==hauteur :
-                    #print "la section existe"
-                    for qte in x[2]:
-                        if qte[0] == longueur :
-                            #print "la longueur existe"
-                            #print "ajout une unite a longueur"
-                            qte[1] += 1
-                            added = True
-                    if not added:
-                        #print "ajout une longueur et une unite"
-                        x[2].append([longueur,1])
-                        added = True
-            if not added:    #else:
-                #print "la section existe pas"
-                #print "ajout section , longueur, qte"
-                self.timberlist[idx][1].append([base, hauteur,[[longueur,1],],])
-        else:
-            #print "la liste est vide"
-            #print "ajout section , longueur, qte"
-            self.timberlist[idx][1].append([base, hauteur,[[longueur,1],],])
-        return self.timberlist
-        #print "self.timberlist : ,",self.timberlist
 
     def getArea(self, face):
         return face.Area
@@ -468,5 +384,5 @@ class Listing():
         ## Get the boundbox
         analyse = [obj.Shape.BoundBox.YLength, obj.Shape.BoundBox.ZLength, obj.Shape.BoundBox.XLength]
         if not "Shape" in self.export :
-            FreeCAD.ActiveDocument.removeObject(name)
+            FreeCAD.ActiveDocument.removeObject(obj.Name)
         return analyse

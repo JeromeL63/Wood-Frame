@@ -74,6 +74,15 @@ Esc cancels only the current preview. Previously confirmed walls are preserved.
 (Click the clip above to see the Generate Listing tool in action)
 
 
+Pieces are grouped only when their tag, Wood Frame designation (`WFName`), type,
+wood class and dimensions match. Dimensions remain sorted and rounded to the
+nearest millimetre, as before; quantities count individual solids.
+The spreadsheet retains its dimension, quantity and stock-volume columns
+(millimetres and cubic metres), with additional designation, type, wood-class
+and source-object columns. Source objects are shown as `Label (internal name)`;
+missing Wood Frame attributes remain blank. Tag subtotals and the grand total
+are preserved.
+
 #### Copy element
 
 ![WFCopy](Resources/icons/WFCopy.svg) Duplicates an element.
