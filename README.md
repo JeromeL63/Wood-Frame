@@ -40,6 +40,21 @@ enter a signed distance in millimetres and press Enter. Press Esc to cancel.
 [![Wood-Frame-Add-Panel](http://img.youtube.com/vi/_G4gYu-Vkkg/maxresdefault.jpg)](http://www.youtube.com/watch?v=_G4gYu-Vkkg "Wood-Frame: Add Panel function demonstrated")  
 (Click the clip above to see the Add Panel tool in action)
 
+#### Add a Wall (Arch)
+
+Create a native Arch wall using Wood Frame's working planes, snapping and X/Y
+constraints. First choose **Top view** or **Elevation**, then choose the working
+plane (XY and XZ are suggested respectively). Both modes use two baseline points;
+height and thickness are entered in millimetres. In top view the height is
+perpendicular to the plane; in elevation it lies in the plane, perpendicular to
+the baseline and towards local Y where possible.
+
+The nine insertion points position the wall's thickness and height relative to
+the baseline (2: bottom centre, the default; 5: centre; 8: top centre).
+After the second point, adjust the preview and press Enter to keep the wall and
+start another with the same settings. OK keeps the wall and closes the tool;
+Esc cancels only the current preview. Previously confirmed walls are preserved.
+
 #### Edit Attributes
 
 ![WFAttrEdit](Resources/icons/WFEditAttr.svg) Edit the attributes of existing oobjects (name, groups, sub-group, material, type ....)

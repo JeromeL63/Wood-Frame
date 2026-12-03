@@ -122,6 +122,11 @@ class PlaneTests(unittest.TestCase):
             apply.assert_called_once_with(*frame[:4], True)
             selection.clearSelection.assert_not_called()
 
+            dialog.plane.findData.return_value = 1
+            plane.alignToSelectedFace("y")
+            dialog.plane.findData.assert_called_once_with("y")
+            dialog.plane.setCurrentIndex.assert_called_once_with(1)
+
 
 if __name__ == "__main__":
     unittest.main()

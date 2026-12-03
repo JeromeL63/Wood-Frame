@@ -214,11 +214,13 @@ class PlaneDialog(QtGui.QDialog):
         super().done(result)
 
 
-def alignToSelectedFace():
+def alignToSelectedFace(defaultPlane="z"):
     '''Ask how to place the working plane; return False if the user cancelled.'''
     face = selectedFace()
     view = FreeCADGui.ActiveDocument.ActiveView
     dlg = PlaneDialog(face, view)
+    if face is None and defaultPlane != "z":
+        dlg.plane.setCurrentIndex(dlg.plane.findData(defaultPlane))
     # keep the 3D view usable behind the dialog
     dlg.setWindowModality(QtCore.Qt.NonModal)
     dlg.show()

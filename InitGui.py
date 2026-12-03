@@ -221,17 +221,17 @@ static char *ferme[] = {
             FreeCAD.Console.PrintError("Error: Initializing one or more of the Draft modules failed, Draft will not work as expected.\n")
 
         try:
-            # registers Arch_CutPlane, which moved to the BIM module
+            # registers Arch commands, which moved to the BIM module
             import bimcommands.BimCutPlane
         except Exception as inst:
-            print(inst)
+            FreeCAD.Console.PrintError("Error: Initializing Arch commands failed: %s\n" % inst)
             
         
  
         
         
         self.wframe = ["Draft_Layer",
-                       "WF_Beam","WF_Panel","Arch_CutPlane",
+                       "WF_Beam","WF_Panel","WF_Wall","Arch_CutPlane",
                        "WF_Copy",
                        "WF_Stretch",
                        "WF_List",

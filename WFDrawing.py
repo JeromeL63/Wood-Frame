@@ -10,13 +10,13 @@ from PySide import QtCore, QtGui
 import WFUtils
 
 
-def prepare():
+def prepare(defaultPlane="z"):
     '''Common start of a drawing command'''
     if not any(o.isDerivedFrom("Part::Feature") for o in FreeCAD.ActiveDocument.Objects):
         WFUtils.setTimberView()
     FreeCADGui.Snapper.show()
     import WFPlane
-    ok = WFPlane.alignToSelectedFace()
+    ok = WFPlane.alignToSelectedFace(defaultPlane)
     WFUtils.hideGrid()
     return ok
 
