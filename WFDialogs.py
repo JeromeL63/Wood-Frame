@@ -211,6 +211,11 @@ class CoordinatesWidget(QtGui.QWidget):
         lbl5 = QtGui.QLabel("End Y")
         self.eY = loader.createWidget("Gui::InputField")
         self.retry=QtGui.QPushButton("redo")
+        self.axisLabel = QtGui.QLabel()
+        self.axisLength = QtGui.QLineEdit()
+        self.axisLength.setPlaceholderText("Click a point or enter a signed distance (mm)")
+        self.axisLabel.hide()
+        self.axisLength.hide()
 
         gridCoords.addWidget(lbl01, 0, 0, 1, 1)
         gridCoords.addWidget(lbl02, 0, 2, 1, 1)
@@ -225,6 +230,8 @@ class CoordinatesWidget(QtGui.QWidget):
         gridCoords.addWidget(lbl5, 2, 2, 1, 1)
         gridCoords.addWidget(self.eY, 2, 3, 1, 1)
         gridCoords.addWidget(self.retry,1,4,1,1)
+        gridCoords.addWidget(self.axisLabel, 4, 0, 1, 2)
+        gridCoords.addWidget(self.axisLength, 4, 2, 1, 3)
 
 
 

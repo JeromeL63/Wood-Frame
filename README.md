@@ -25,6 +25,9 @@ It uses the FreeCAD Draft and Arch workbenches.
 When no planar face is selected, choose a global XY, XZ or YZ working plane,
 or keep the current plane. The preview shows its origin and local X'/Y' axes.
 The global planes pass through the global origin.
+After placing the first point, press X or Y to constrain the second point to
+that local axis. Click a snap point to use its displacement along the axis, or
+enter a signed distance in millimetres and press Enter. Press Esc to cancel.
 
 [![Wood-Frame-Add-Beam](http://img.youtube.com/vi/la1BvfgFgLQ/maxresdefault.jpg)](http://www.youtube.com/watch?v=la1BvfgFgLQ "Wood-Frame: Add Beam function demonstrated")  
 (Click the clip above to see the Add Panel tool in action)

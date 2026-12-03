@@ -129,7 +129,7 @@ class ViewLock(QtCore.QObject if FreeCAD.GuiUp else object):
             # let the navigation run, then put the camera back
             QtCore.QTimer.singleShot(0, self.restore)
         elif kind in (QtCore.QEvent.ShortcutOverride, QtCore.QEvent.KeyPress) and self.keys:
-            # a modal dialog (e.g. the length input) keeps its own keys
+            # a modal dialog keeps its own keys
             if QtGui.QApplication.activeModalWidget() is not None:
                 return False
             text = event.text().lower()
@@ -281,23 +281,6 @@ class EdgePicker:
         else:
             self.hideMarker()
         return p
-
-
-def askAxisPoint(origin, key, towards=None):
-    '''Ask a signed length along the local "x" or "y" axis of the working plane and return
-    the point at that distance from origin (None if cancelled). The default sign follows the cursor.'''
-    from PySide import QtWidgets
-    plane = FreeCAD.DraftWorkingPlane
-    axis = plane.u if key == "x" else plane.v
-    sign = 1
-    if towards is not None and (towards - origin).dot(axis) < 0:
-        sign = -1
-    value, ok = QtWidgets.QInputDialog.getDouble(
-        FreeCADGui.getMainWindow(), "Wood Frame", "Longueur suivant %s (mm, négatif = sens opposé)" % key.upper(),
-        sign * 1000.0, -1e9, 1e9, 2)
-    if not ok:
-        return None
-    return origin + axis * value
 
 
 def setTimberView(span=10000):
