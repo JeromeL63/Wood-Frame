@@ -41,7 +41,7 @@ __dir__ = os.path.dirname(__file__)
 __title__="FreeCAD WoodFrame List"
 # Original Python Script author : Jonathan Wiedemann
 __author__ = "Jerome Laverroux"
-__url__ = "http://www.freecadweb.org"
+__url__ = "https://freecad.org"
 
 
 class WFrameList():
