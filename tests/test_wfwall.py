@@ -124,18 +124,18 @@ class WallTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "distinct"):
             wall.wallBaseline(Base.Vector(), Base.Vector(0, 0, 10), *frame, "top", 140, 2500, 2)
 
-    def test_mode_selection_defaults_and_cancellation(self):
+    def test_mode_selection_keeps_current_plane_and_cancellation(self):
         gui.Control = mock.Mock()
         gui.getMainWindow = lambda: None
         command = wall.WF_Wall()
-        for text, mode, default in (
-                ("Top view (baseline and height)", "top", "z"),
-                ("Elevation (baseline and height)", "elevation", "y")):
+        for text, mode in (
+                ("Top view (baseline and height)", "top"),
+                ("Elevation (baseline and height)", "elevation")):
             with mock.patch.object(QtGui.QInputDialog, "getItem", return_value=(text, True)), \
                  mock.patch.object(drawing, "prepare", return_value=True) as prepare, \
                  mock.patch.object(wall, "WallTaskPanel") as panel:
                 command.Activated()
-                prepare.assert_called_once_with(default)
+                prepare.assert_called_once_with()
                 panel.assert_called_once_with(mode)
         with mock.patch.object(QtGui.QInputDialog, "getItem", return_value=("", False)), \
              mock.patch.object(drawing, "prepare") as prepare:

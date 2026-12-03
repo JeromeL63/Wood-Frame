@@ -83,7 +83,6 @@ def applyPlane(origin, u, v, n, alignView):
     if alignView:
         WFUtils.alignView()
     FreeCADGui.Snapper.setGrid()
-    WFUtils.hideGrid()
 
 
 class PlanePreview:

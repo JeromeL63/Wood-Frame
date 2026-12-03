@@ -47,7 +47,7 @@ class WF_Wall:
         if not accepted:
             return
         mode = "top" if choice == modes[0] else "elevation"
-        if not WFDrawing.prepare("z" if mode == "top" else "y"):
+        if not WFDrawing.prepare():
             return
         FreeCADGui.Control.showDialog(WallTaskPanel(mode))
 

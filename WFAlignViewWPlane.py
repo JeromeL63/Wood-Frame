@@ -22,37 +22,45 @@
 # ***************************************************************************
 
 
-import os
-import FreeCADGui,WFUtils
+import FreeCAD
+import FreeCADGui
+import WFPlane
 
-__dir__ = os.path.dirname(__file__)
-
-__title__ = "FreeCAD WoodFrame align View on workingPlane"
+__title__ = "FreeCAD WoodFrame working plane"
 __author__ = "Jerome Laverroux"
 __url__ = "https://freecad.org"
 
 
-class WFrameAlignViewWPlane():
-    """WFrameBeam"""
+class WFrameSetWorkingPlane:
+    def __init__(self):
+        self.running = False
 
     def GetResources(self):
-        return {'Pixmap': __dir__ + '/Resources/icons/AlignViewWPlane.svg',
+        return {'Pixmap': 'Draft_SelectPlane',
                 'Accel': "W,A",
-                'MenuText': "Align camera view on workingplane",
-                'ToolTip': "Align camera view on the current workingplane"}
+                'MenuText': "Set working plane",
+                'ToolTip': "Define the working plane for Wood Frame and Draft tools"}
 
     def Activated(self):
-        WFUtils.alignView()
-        return
+        if not self.IsActive():
+            FreeCAD.Console.PrintWarning(
+                "Wood Frame: activate a 3D view and finish the current task before setting the working plane.\n")
+            return False
+        self.running = True
+        try:
+            return WFPlane.alignToSelectedFace("current")
+        finally:
+            self.running = False
 
     def IsActive(self):
-        if FreeCADGui.ActiveDocument:
-            return True
-        else:
+        if self.running or FreeCADGui.Control.activeDialog():
             return False
+        doc = FreeCADGui.activeDocument()
+        return doc is not None and hasattr(doc.activeView(), "getSceneGraph")
 
 
 
 
 
-FreeCADGui.addCommand('WF_AlignViewWPlane', WFrameAlignViewWPlane())
+# Preserve the command ID for existing toolbars and shortcuts.
+FreeCADGui.addCommand('WF_AlignViewWPlane', WFrameSetWorkingPlane())

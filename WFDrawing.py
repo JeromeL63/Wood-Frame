@@ -1,4 +1,4 @@
-'''Shared two-point drawing behaviour of the Beam and Panel tools: working plane on the selected face,
+'''Shared two-point drawing behaviour of the Beam, Panel and Wall tools: current working plane,
 pseudo 2D view lock, edge/node picking, X/Y length input and chaining with Enter.'''
 
 import math
@@ -10,15 +10,14 @@ from PySide import QtCore, QtGui
 import WFUtils
 
 
-def prepare(defaultPlane="z"):
-    '''Common start of a drawing command'''
+def prepare():
+    '''Start drawing on the current Draft working plane without changing it.'''
+    WFUtils.currentPlane()
     if not any(o.isDerivedFrom("Part::Feature") for o in FreeCAD.ActiveDocument.Objects):
         WFUtils.setTimberView()
     FreeCADGui.Snapper.show()
-    import WFPlane
-    ok = WFPlane.alignToSelectedFace(defaultPlane)
     WFUtils.hideGrid()
-    return ok
+    return True
 
 
 class PointPicker:

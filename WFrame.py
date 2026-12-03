@@ -34,6 +34,7 @@ __url__ = "https://freecad.org"
 import FreeCAD
 import WFBeam,WFPanel,WFList,WFAlignViewWPlane,WFAttributes,WFGroups
 import WFStretch
+import WFBeamEdit
 import WFWall
 import WFContainer,WFDialogs,WFUtils,WFDxfExport
 

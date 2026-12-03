@@ -100,6 +100,22 @@ class DrawingTests(unittest.TestCase):
         QtTest.QTest.keyClick(self.viewWidget, key)
         self.app.processEvents()
 
+    def test_prepare_reuses_current_plane_without_opening_plane_dialog(self):
+        current = types.SimpleNamespace(
+            position=Base.Vector(12, 34, 56), u=Base.Vector(0, 1, 0),
+            v=Base.Vector(0, 0, 1), axis=Base.Vector(1, 0, 0))
+        plane_dialog = mock.Mock()
+        with mock.patch.object(FreeCAD, "ActiveDocument", types.SimpleNamespace(Objects=[])), \
+             mock.patch.object(utils, "currentPlane", return_value=current) as get_plane, \
+             mock.patch.object(utils, "setTimberView"), \
+             mock.patch.object(utils, "hideGrid"), \
+             mock.patch.dict(sys.modules, {"WFPlane": plane_dialog}):
+            self.assertTrue(drawing.prepare())
+            get_plane.assert_called_once_with()
+            plane_dialog.alignToSelectedFace.assert_not_called()
+            self.assertEqual(current.position, Base.Vector(12, 34, 56))
+            self.assertEqual(current.axis, Base.Vector(1, 0, 0))
+
     def test_node_projection_in_rotated_plane_and_switching_axes(self):
         node = Base.Vector(110, 75, -20)
         self.move(Base.Vector(1, 2, 3), edge=node)

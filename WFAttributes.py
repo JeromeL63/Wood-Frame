@@ -116,6 +116,7 @@ txt_u2 = "User2"
 txt_u3 = "User3"
 txt_u4 = "User4"
 lstattr = [txt_name,txt_type,txt_wclass,txt_group,txt_sgroup,txt_invnum,txt_prodnum,txt_mach,txt_u1,txt_u2,txt_u3,txt_u4]
+lstattr += ["OrderNumber", "AssemblyNumber"] + ["User%d" % i for i in range(5, 11)]
 
 layerSeparator = " / "
 '''Empty entry of the Group/SubGroup lists: the object is not put in a layer'''
@@ -231,8 +232,7 @@ def getLayer(label):
     '''Return the Draft layer called label, creating it if needed.
     Layers never override colors, they come from the materials'''
     for layer in FreeCAD.ActiveDocument.Objects:
-        if (layer.Label == label and layer.isDerivedFrom("App::FeaturePython")
-                and hasattr(layer, "Group") and hasattr(layer, "LineColor")):
+        if layer.Label == label and Draft.getType(layer) == "Layer":
             return layer
     layer = Draft.make_layer(label)
     if FreeCAD.GuiUp and layer.ViewObject:

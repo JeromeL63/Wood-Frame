@@ -18,19 +18,63 @@ It uses the FreeCAD Draft and Arch workbenches.
 
 ### Toolbar
 
-#### Add a Wood Beam
+#### Set Working Plane
 
-![WFrameBeam](Resources/icons/WF_Beam.svg) Add a wood beam. To move insertion point, use the Numpad.
+**Set working plane** replaces **Align camera view on workingplane** in the
+Wood Frame toolbar and menu (shortcut W, A). Use it before drawing with either
+Wood Frame or Draft, including construction lines; it sets their shared working
+plane without creating an object.
 
 When no planar face is selected, choose a global XY, XZ or YZ working plane,
 or keep the current plane. The preview shows its origin and local X'/Y' axes.
 The global planes pass through the global origin.
+With a planar face selected, place the plane on that face, optionally following
+its rotation and using its bottom-left corner as the origin.
+View alignment is optional. OK applies the plane; Cancel leaves it unchanged.
+The command does not hide the Draft grid.
+Beam, Panel and Wall now reuse the current plane without opening this dialog.
+
+#### Add a Wood Beam
+
+![WFrameBeam](Resources/icons/WF_Beam.svg) Add a wood beam. To move insertion point, use the Numpad.
+
 After placing the first point, press X or Y to constrain the second point to
 that local axis. Click a snap point to use its displacement along the axis, or
 enter a signed distance in millimetres and press Enter. Press Esc to cancel.
 
 [![Wood-Frame-Add-Beam](http://img.youtube.com/vi/la1BvfgFgLQ/maxresdefault.jpg)](http://www.youtube.com/watch?v=la1BvfgFgLQ "Wood-Frame: Add Beam function demonstrated")  
 (Click the clip above to see the Add Panel tool in action)
+
+#### Edit Wood Frame Beams
+
+Double-click a Wood Frame beam to edit it, or select several beams and use
+**Edit beams** in the Wood Frame toolbar. A vertical action menu gives direct
+access to name, material, group, subgroup, width, height, length and section.
+**Attributes...** opens type, wood class, production/order/assembly list numbers
+and User1 through User10. **Back** returns to the action menu without losing edits.
+All fields are editable; only changed values are applied.
+Mixed values are marked explicitly and remain individual until edited.
+Editing a mixed field explicitly applies the chosen value to the whole selection.
+
+Width and height changes are symmetric about each current section's center by
+default. To keep the opposite side fixed, open **Both sides**, choose
+**Choose moved side in 3D**, then click the side face that should move.
+Width and height have independent choices; the same menu resets either to
+**Both sides about the axis**. Rotate the view to reach a hidden side.
+In a multiple selection, choices follow each beam's local axes.
+
+Material links to an existing Arch material in the document, independently of
+wood class. List numbers are text identifiers, preserving prefixes and leading
+zeros; editing them does not generate or renumber spreadsheets.
+Additional fields are saved as Wood Frame properties, including on older beams.
+
+Geometry stays unchanged while entering values and choosing sides. Length changes
+keep the start fixed. OK applies all edits together in one undoable operation;
+Cancel discards the pending edits without modifying the beams.
+Existing Arch objects, placements and unmodified properties are retained.
+Shared profiles are separated when necessary so unselected beams are not changed.
+This editor supports straight Wood Frame beams based on rectangular Draft wires;
+clones, path-based beams and other profile types are not supported.
 
  
 #### Add a Wood Panel
@@ -43,8 +87,9 @@ enter a signed distance in millimetres and press Enter. Press Esc to cancel.
 #### Add a Wall (Arch)
 
 Create a native Arch wall using Wood Frame's working planes, snapping and X/Y
-constraints. First choose **Top view** or **Elevation**, then choose the working
-plane (XY and XZ are suggested respectively). Both modes use two baseline points;
+constraints. Define the working plane beforehand (typically XY for **Top view**,
+XZ for **Elevation**), then start the wall and choose its drawing mode.
+Changing this mode does not change the working plane. Both modes use two baseline points;
 height and thickness are entered in millimetres. In top view the height is
 perpendicular to the plane; in elevation it lies in the plane, perpendicular to
 the baseline and towards local Y where possible.

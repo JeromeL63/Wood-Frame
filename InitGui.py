@@ -234,6 +234,7 @@ static char *ferme[] = {
                        "WF_Beam","WF_Panel","WF_Wall","Arch_CutPlane",
                        "WF_Copy",
                        "WF_Stretch",
+                       "WF_EditBeam",
                        "WF_List",
                        "WF_Groups",
                        "WF_EditAttributes",
@@ -293,6 +294,9 @@ static char *ferme[] = {
        
     
     def Activated(self):
+        import WFBeamEdit
+        for doc in FreeCAD.listDocuments().values():
+            WFBeamEdit.installDocument(doc)
         if hasattr(FreeCADGui,"draftToolBar"):
             FreeCADGui.draftToolBar.Activated()
         if hasattr(FreeCADGui,"Wood Frame"):

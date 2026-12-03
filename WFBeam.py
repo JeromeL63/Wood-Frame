@@ -383,6 +383,8 @@ class Beam():
 
 
         self.setAttributes()
+        import WFBeamEdit
+        WFBeamEdit.install(self.structure)
         self.setOrientation()
         self.setRotations()
         return self
